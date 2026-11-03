@@ -1,0 +1,53 @@
+# ==========================================
+# macOS System Files
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+# ==========================================
+# React / Node.js (Client)
+# ==========================================
+client/node_modules/
+client/dist/
+client/build/
+client/.env.local
+client/.env.*.local
+client/npm-debug.log*
+client/yarn-debug.log*
+client/yarn-error.log*
+
+# ==========================================
+# .NET / C# (Server)
+# ==========================================
+# Build outputs
+**/[Bb]in/
+**/[Oo]bj/
+**/[Ll]og/
+**/[Ll]ogs/
+
+# Sensitive configuration (เก็บ Connection String สำคัญ)
+**/appsettings.Development.json
+
+# Visual Studio / VS Code / Rider cache & settings
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ==========================================
+# Database & Docker Volumes
+# ==========================================
+postgres_data/
+*.db
+*.sqlite
