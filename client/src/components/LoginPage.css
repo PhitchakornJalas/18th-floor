@@ -5,26 +5,62 @@
   min-height: 100vh;
   width: 100vw;
   background: transparent;
+  padding: 20px;
 }
 
 .login-card {
   width: 100%;
-  max-width: 380px;
-  padding: 36px 32px;
+  max-width: 420px;
+  padding: 40px 32px;
   background-color: var(--bg-card);
-  border-radius: 12px;
-  border-top: 4px solid var(--brand-primary);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border-radius: 14px;
+  border-top: 5px solid var(--brand-primary);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
 }
 
-.login-title {
-  margin: 0 0 24px 0;
+/* ส่วนหัวแบรนด์ 18th-floor */
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  font-size: 24px;
-  color: var(--text-primary);
-  font-weight: 700;
+  margin-bottom: 28px;
 }
 
+.brand-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--color-rosewood), var(--brand-primary));
+  color: var(--color-selective-yellow);
+  font-weight: 900;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 12px rgba(208, 0, 0, 0.35);
+  margin-bottom: 12px;
+}
+
+.brand-name {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-black-bean);
+  letter-spacing: -0.5px;
+  margin: 0 0 6px 0;
+}
+
+.brand-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* แบบฟอร์ม */
 .login-form {
   display: flex;
   flex-direction: column;
@@ -39,18 +75,19 @@
 }
 
 .form-group label {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-rosewood);
   font-weight: 600;
 }
 
 .form-group input {
-  padding: 10px 14px;
-  font-size: 15px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: #ffffff;
 }
 
 .form-group input:focus {
@@ -59,17 +96,17 @@
 }
 
 .login-button {
-  margin-top: 8px;
-  padding: 12px;
-  font-size: 16px;
-  font-weight: 600;
+  margin-top: 10px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 700;
   color: #ffffff;
-  /* ปุ่มใช้สีส้มแดงหลัก */
   background-color: var(--brand-primary);
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.2s, transform 0.1s;
+  box-shadow: 0 4px 12px rgba(208, 0, 0, 0.3);
 }
 
 .login-button:hover {
@@ -78,4 +115,13 @@
 
 .login-button:active {
   transform: scale(0.99);
+}
+
+.login-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #f1f5f9;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
 }

@@ -76,9 +76,9 @@ const MOCK_POSTS = [
   },
 ];
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ 
-  onLogout, 
-  onCreateTopic, 
+export const DashboardPage: React.FC<DashboardPageProps> = ({
+  onLogout,
+  onCreateTopic,
   onSelectTopic }) => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -89,8 +89,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <header className="webboard-header">
         <div className="header-inner">
           <div className="logo-area">
-            <span className="logo-badge">🔥</span>
-            <h2>COMMUNITY BOARD</h2>
+            <span className="logo-badge">🏢</span>
+            <h2>18th-floor</h2>
           </div>
           <div className="user-nav">
             <span className="user-tag">ผู้ใช้งานทดสอบ</span>
@@ -125,9 +125,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         {/* แถบประกาศข่าวสาร (Announcement Banner) */}
         <section className="announcement-banner">
-          <div className="announcement-tag">📢 ข่าวสาร</div>
+          <div className="announcement-tag">📢 ประกาศ</div>
           <div className="announcement-text">
-            ยินดีต้อนรับสู่ระบบ Webboard รุ่นทดสอบ! ขณะนี้ระบบเชื่อมต่อแบบ Mockup UI
+            ยินดีต้อนรับสู่ 18th-floor Webboard! พื้นที่เปิดกว้างสำหรับพูดคุยและแลกเปลี่ยนความรู้
           </div>
         </section>
 
