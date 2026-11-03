@@ -3,6 +3,7 @@ import './DashboardPage.css';
 
 interface DashboardPageProps {
   onLogout: () => void;
+  onCreateTopic: () => void;
 }
 
 // 1. Mock Data สำหรับห้องพูดคุย (Categories)
@@ -74,7 +75,7 @@ const MOCK_POSTS = [
   },
 ];
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onLogout }) => {
+export const DashboardPage: React.FC<DashboardPageProps> = ({ onLogout, onCreateTopic }) => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -112,7 +113,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onLogout }) => {
           <button
             type="button"
             className="btn-create-topic"
-            onClick={() => alert('เปิดหน้าต่างตั้งกระทู้ใหม่ (จำลอง)')}
+            onClick={onCreateTopic}
           >
             + ตั้งกระทู้ใหม่
           </button>
