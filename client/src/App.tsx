@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { LoginPage } from './components/LoginPage';
 import { DashboardPage } from './components/DashboardPage';
 import { CreateTopicPage } from './components/CreateTopicPage';
+import { TopicDetailPage } from './components/TopicDetailPage';
 import './App.css';
 
-// กำหนด View state
-type ViewState = 'login' | 'dashboard' | 'create-topic';
+type ViewState = 'login' | 'dashboard' | 'create-topic' | 'topic-detail';
 
 function App() {
   const [currentView, setCurrentView] = useState<ViewState>('login');
@@ -23,10 +23,19 @@ function App() {
     );
   }
 
+  if (currentView === 'topic-detail') {
+    return (
+      <TopicDetailPage 
+        onBack={() => setCurrentView('dashboard')} 
+      />
+    );
+  }
+
   return (
     <DashboardPage
       onLogout={() => setCurrentView('login')}
       onCreateTopic={() => setCurrentView('create-topic')}
+      onSelectTopic={() => setCurrentView('topic-detail')}
     />
   );
 }

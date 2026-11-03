@@ -4,6 +4,7 @@ import './DashboardPage.css';
 interface DashboardPageProps {
   onLogout: () => void;
   onCreateTopic: () => void;
+  onSelectTopic: (topicId: number) => void;
 }
 
 // 1. Mock Data สำหรับห้องพูดคุย (Categories)
@@ -75,7 +76,10 @@ const MOCK_POSTS = [
   },
 ];
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onLogout, onCreateTopic }) => {
+export const DashboardPage: React.FC<DashboardPageProps> = ({ 
+  onLogout, 
+  onCreateTopic, 
+  onSelectTopic }) => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -155,7 +159,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onLogout, onCreate
               <h3 className="panel-title">📌 กระทู้แนะนำ & ปักหมุด</h3>
               <div className="highlight-list">
                 {HIGHLIGHT_TOPICS.map((item) => (
-                  <div key={item.id} className="highlight-item">
+                  <div key={item.id} className="highlight-item" onClick={() => onSelectTopic(item.id)}>
                     <div className="highlight-header">
                       <span className="badge-highlight">{item.category}</span>
                       <h4 className="highlight-title">{item.title}</h4>
@@ -179,7 +183,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onLogout, onCreate
 
               <div className="post-feed">
                 {MOCK_POSTS.map((post) => (
-                  <article key={post.id} className="post-row">
+                  <article key={post.id} className="post-row" onClick={() => onSelectTopic(post.id)}>
                     <div className="post-avatar">
                       {post.author.charAt(0).toUpperCase()}
                     </div>
