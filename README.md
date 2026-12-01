@@ -121,6 +121,34 @@ Delete Topic or Comment
 ```
 
 ## C4 Container
+```
+                              [User]
+                                 │
+              ┌──────────────────┴──────────────────┐
+              │ Loads UI (HTTP)                     │ Interacts (HTTP)
+              ▼                                     ▼
+┌───────────────────────────────────────────────────────────────────┐
+│ 18th-floor [Software System]                                      │
+│                                                                   │
+│  [Tier 1: Presentation Layer]                                     │
+│  ┌──────────────────────────┐       ┌──────────────────────────┐  │
+│  │ 📁 Static Content        │──────▶│ 🖥️ Single-Page App (UI)  │  │
+│  │ (Vite Build: HTML/CSS/JS)│       │ (React.js + TypeScript)  │  │
+│  └──────────────────────────┘       └─────────────┬────────────┘  │
+│                                                   │ JSON / HTTP   │
+│  [Tier 2: Application / Domain Layer]             ▼               │
+│                                     ┌──────────────────────────┐  │
+│                                     │ ⚙️ Backend REST API      │  │
+│                                     │ (C# / ASP.NET Core)      │  │
+│                                     └─────────────┬────────────┘  │
+│                                                   │ EF Core (SQL) │
+│  [Tier 3: Data Layer]                             ▼               │
+│                                     ┌──────────────────────────┐  │
+│                                     │ 🗄️ Relational Database   │  │
+│                                     │ (PostgreSQL)             │  │
+│                                     └──────────────────────────┘  │
+└───────────────────────────────────────────────────────────────────┘
+```
 
 ## Tech Stack & Architecture
 
