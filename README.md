@@ -150,8 +150,6 @@ Delete Topic or Comment
 └───────────────────────────────────────────────────────────────────┘
 ```
 
-## Tech Stack & Architecture
-
 ## Project Structure
 
 ## Getting Started
