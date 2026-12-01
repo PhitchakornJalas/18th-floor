@@ -127,7 +127,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <section className="announcement-banner">
           <div className="announcement-tag">📢 ประกาศ</div>
           <div className="announcement-text">
-            ยินดีต้อนรับสู่ 18th-floor Webboard! พื้นที่เปิดกว้างสำหรับพูดคุยและแลกเปลี่ยนความรู้
+            ยินดีต้อนรับสู่ 18th-floor! พื้นที่เปิดกว้างสำหรับพูดคุยและแลกเปลี่ยนความรู้
           </div>
         </section>
 
