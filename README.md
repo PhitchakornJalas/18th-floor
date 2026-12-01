@@ -8,13 +8,15 @@
 * **การโต้ตอบและแสดงความรู้สึก :** รองรับการกด Action ได้ทั้งในระดับตัวกระทู้หลักและในแต่ละความคิดเห็น
 * **การค้นหาข้อมูล :** ค้นหากระทู้จากคำสำคัญ ชื่อผู้ตั้งกระทู้ หรือกรองดูเฉพาะห้องที่สนใจ
 
+## Use Case Diagram
+
+
 ## Use Case 
 
 ### System: ```18th-floor(18F)```
 ### Actor:
 ```
-- User 
-- Admin 
+- User
 ```
 
 ### Kite Level:
@@ -27,24 +29,12 @@ Participate in Community Discussion
 1. User LoginU
 2. User Browse and Search Topics
 3. User Create Topic
-4. User Read Topic or React or Comment and Reply
-```
-
-```
-Manage Webboard
-  - System: 18F
-  - Primary Actor: Admin
-  - Goal Level: Kite Level
-
-1. Admin LoginA
-2. Admin Post Announcement
+4. User Read Topic, React, Comment and Reply, or Delete Own Content
 ```
 
 ### Sea Level:
-
-#### User
 ```
-LoginU
+Login
   - System: 18F
   - Primary Actor: User
   - Goal Level: Sea Level
@@ -116,32 +106,19 @@ Comment and Reply
 ระบบแสดงความคิดเห็นใหม่ต่อท้ายรายการทันที
 ```
 
-#### Admin
 ```
-LoginA
+Delete Topic or Comment
   - System: 18F
-  - Primary Actor: Admin
+  - Primary Actor: User
   - Goal Level: Sea Level
+  - Trigger: เมื่อ User เปิดอ่านรายละเอียดกระทู้ที่เป็นเจ้าของกระทู้ หรือเป็นเจ้าของความคิดเห็นนั้น
 
-1. Admin กรอกชื่อผู้ใช้และรหัสผ่านที่หน้าเข้าสู่ระบบ
-2. Admin กดปุ่มเข้าสู่ระบบ
-3. ระบบตรวจสอบความถูกต้องของข้อมูล
-4. ระบบพาเข้าสู่หน้าหลักของแอดมิน
+1. User กดปุ่มลบที่กระทู้หรือความคิดเห็นของตนเอง
+2. ระบบแสดงหน้าต่างยืนยันการลบ
+3. User กดยืนยันการลบ
+4. ระบบลบข้อมูลกระทู้หรือความคิดเห็นนั้นออกจากฐานข้อมูล
+5. ระบบอัปเดตหน้าแสดงผล (หากลบกระทู้ให้พากลับหน้าหลัก หากลบความคิดเห็นให้นำรายการนั้นออกจากหน้าจอ)
 ```
-
-```
-Post Announcement
-  - System: 18F
-  - Primary Actor: Admin
-  - Goal Level: Sea Level
-
-1. Admin เลือกเมนูจัดการประกาศข่าวสาร
-2. Admin กรอกข้อความประกาศและกดบันทึก
-3. ระบบบันทึกข้อมูลประกาศลงฐานข้อมูล
-4. ระบบแสดงแถบประกาศข่าวสารใหม่ที่ส่วนบนของหน้าหลักให้ทุกคนเห็น
-```
-
-## Use Case Diagram
 
 ## C4 Container
 
