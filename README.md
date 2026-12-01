@@ -9,7 +9,41 @@
 * **การค้นหาข้อมูล :** ค้นหากระทู้จากคำสำคัญ ชื่อผู้ตั้งกระทู้ หรือกรองดูเฉพาะห้องที่สนใจ
 
 ## Use Case Diagram
+flowchart LR
+    %% กำหนด Actor
+    User(("👤 User"))
 
+    %% ขอบเขตระบบ (System Boundary)
+    subgraph System ["18th-floor Webboard System (18F)"]
+        direction TB
+        
+        %% Use Cases ระดับ Sea Level
+        UC_Login(["Login"])
+        UC_Browse(["Browse and Search Topics"])
+        UC_Create(["Create Topic"])
+        UC_Read(["Read Topic"])
+        UC_React(["React"])
+        UC_Comment(["Comment and Reply"])
+        UC_Delete(["Delete Topic or Comment"])
+    end
+
+    %% เส้นความสัมพันธ์จาก Actor ไปยัง Use Case หลัก
+    User --> UC_Login
+    User --> UC_Browse
+    User --> UC_Create
+    User --> UC_Read
+
+    %% ความสัมพันธ์แบบ Extend (ทำเพิ่มเติมเมื่อเปิดอ่านกระทู้อยู่)
+    UC_React -.->|"<<extend>>"| UC_Read
+    UC_Comment -.->|"<<extend>>"| UC_Read
+    UC_Delete -.->|"<<extend>>"| UC_Read
+
+    %% ตกแต่งสไตล์กล่องและเส้น
+    style System fill:#fdf2f2,stroke:#9d0208,stroke-width:2px,color:#03071e
+    style User fill:#ffba08,stroke:#d00000,stroke-width:2px,color:#03071e
+    
+    classDef ucStyle fill:#ffffff,stroke:#e85d04,stroke-width:1.5px,color:#03071e;
+    class UC_Login,UC_Browse,UC_Create,UC_Read,UC_React,UC_Comment,UC_Delete ucStyle;
 
 ## Use Case 
 
