@@ -53,4 +53,3 @@ postgres_data/
 *.sqlite
 
 appsettings.json
-*.sql
