@@ -150,6 +150,9 @@ Delete Topic or Comment
 └───────────────────────────────────────────────────────────────────┘
 ```
 
+## Database Diagram
+<img src="DatabaseDiagram.png" alt="Use Case Diagram" width="1000" />
+
 ## Project Structure
 
 ## Getting Started
