@@ -51,3 +51,5 @@ client/yarn-error.log*
 postgres_data/
 *.db
 *.sqlite
+
+appsettings.json
