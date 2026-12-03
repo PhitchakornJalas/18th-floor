@@ -121,10 +121,10 @@ Delete Topic or Comment
 ```
 
 ## C4 Container
-<img src="C4Container.png" alt="Use Case Diagram"/>
+<img src="C4Container.png" alt="C4 Container"/>
 
 ## Database Diagram
-<img src="DatabaseDiagram.png" alt="Use Case Diagram" width="1000" />
+<img src="DatabaseDiagram.png" alt="Database Diagram" width="1000" />
 
 ## Database Dictionary
 ### 1. `Users`
@@ -258,6 +258,22 @@ Delete Topic or Comment
 | `UserId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสผู้กดจากตาราง `Users(Id)` (`ON DELETE CASCADE`) |
 | `TopicId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิงรหัสกระทู้จาก `Topics(Id)` (เป็น `NULL` หากเป็นการกดให้คอมเมนต์) |
 | `CommentId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิงรหัสคอมเมนต์จาก `Comments(Id)` (เป็น `NULL` หากเป็นการกดให้กระทู้) |
+
+## State Diagram
+### User Session State
+<img src="StateDiagram/User.png" alt="User Session State" width="500" />
+
+### Topic Lifecycle State
+<img src="StateDiagram/Topic.png" alt="Topic Lifecycle State" width="500" />
+
+### Comment Lifecycle State
+<img src="StateDiagram/Comment.png" alt="Comment Lifecycle State" width="500" />
+
+### Reaction Toggle State
+<img src="StateDiagram/Reaction.png" alt="Reaction Toggle State" width="500" />
+
+### Image Attachment Lifecycle State
+<img src="StateDiagram/Image.png" alt="Image Attachment Lifecycle State" width="500" />
 
 ## Project Structure
 ```text
