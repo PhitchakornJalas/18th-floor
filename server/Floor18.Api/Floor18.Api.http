@@ -21,3 +21,13 @@ Content-Type: application/json
   "username": "cs0011",
   "password": "0x3"
 }
+
+### 3. ดึงรายการห้องพูดคุยทั้งหมดพร้อมรูปปก
+GET {{host}}/api/categories
+
+### 4. ดึงข้อมูลห้องพูดคุยตาม Slug
+#### ไม่เจอ
+GET {{host}}/api/categories/cp463
+
+#### เจอ
+GET {{host}}/api/categories/general
