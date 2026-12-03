@@ -1,89 +1,363 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './TopicDetailPage.css';
+import {
+  API_BASE_URL,
+  type CategoryItem,
+  type CommentNode,
+  type ReactionTypeItem,
+  type TopicDetail,
+  type UserSession,
+  formatThaiDate,
+  resolveImageUrl,
+  uploadImages,
+} from '../api';
 
 interface TopicDetailPageProps {
+  topicId: number;
+  currentUser: UserSession;
   onBack: () => void;
 }
 
-// Mock ข้อมูลกระทู้
-const MOCK_TOPIC = {
-  id: 101,
-  category: 'เขียนโปรแกรม / Dev',
-  title: 'ปรึกษาแนวทางการออกแบบ Database สำหรับระบบจัดการผู้ใช้งาน',
-  author: 'CodeLover',
-  authorInitial: 'C',
-  createdAt: 'วันนี้ เมื่อ 10:30 น.',
-  content: `สวัสดีครับ ตอนนี้กำลังทำโปรเจกต์พัฒนาระบบ Web Application ที่ใช้ ASP.NET Core เชื่อมต่อกับ PostgreSQL 
-อยากขอคำปรึกษาพี่ๆ เพื่อนๆ ว่าการแบ่ง Layer ระหว่าง Domain Entities กับ Data Access ควรจัดการเรื่องการทำ Migration และ Soft Delete อย่างไรให้ Clean ที่สุดครับ 
+export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
+  topicId,
+  currentUser,
+  onBack,
+}) => {
+  const [topic, setTopic] = useState<TopicDetail | null>(null);
+  const [reactionTypes, setReactionTypes] = useState<ReactionTypeItem[]>([]);
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-ตอนนี้ลองใช้ EF Core แล้วรู้สึกว่าเวลาใส่ Fluent API เยอะๆ โค้ดเริ่มยาว ขอบคุณทุกคำแนะนำล่วงหน้าครับ!`,
-  tags: ['postgresql', 'efcore', 'dotnet', 'clean-architecture'],
-  likes: 12,
-  views: 184,
-};
+  // State สำหรับแก้ไขกระทู้
+  const [isEditingTopic, setIsEditingTopic] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editContent, setEditContent] = useState('');
+  const [editCategoryId, setEditCategoryId] = useState(1);
+  const [editTags, setEditTags] = useState('');
+  const [keepImageIds, setKeepImageIds] = useState<number[]>([]);
+  const [newTopicFiles, setNewTopicFiles] = useState<File[]>([]);
 
-// Mock ข้อมูลความคิดเห็น
-const INITIAL_COMMENTS = [
-  {
-    id: 1,
-    author: 'SeniorDev',
-    authorInitial: 'S',
-    createdAt: '15 นาทีที่แล้ว',
-    content: 'แนะนำแยก EntityConfiguration ออกมาเป็นไฟล์ละ Class ครับ โดยใช้ IEntityTypeConfiguration<T> จะช่วยให้ OnModelCreating สะอาดขึ้นมาก',
-    likes: 5,
-  },
-  {
-    id: 2,
-    author: 'ArchNinja',
-    authorInitial: 'A',
-    createdAt: '5 นาทีที่แล้ว',
-    content: 'ส่วน Soft Delete แนะนำใช้ Global Query Filters ใน EF Core ได้เลยครับ ดัก IsDeleted == false ไว้รอบเดียวจบ สบายขึ้นเยอะ',
-    likes: 2,
-  },
-];
-
-export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({ onBack }) => {
-  const [comments, setComments] = useState(INITIAL_COMMENTS);
+  // State สำหรับคอมเมนต์ใหม่ / ตอบกลับ
   const [newComment, setNewComment] = useState('');
-  const [likesCount, setLikesCount] = useState(MOCK_TOPIC.likes);
-  const [isLiked, setIsLiked] = useState(false);
+  const [commentFiles, setCommentFiles] = useState<File[]>([]);
+  const [replyingTo, setReplyingTo] = useState<{ id: number; author: string } | null>(null);
 
-  const handleLike = () => {
-    if (isLiked) {
-      setLikesCount(likesCount - 1);
-      setIsLiked(false);
-    } else {
-      setLikesCount(likesCount + 1);
-      setIsLiked(true);
+  // State สำหรับแก้ไขคอมเมนต์
+  const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
+  const [editCommentContent, setEditCommentContent] = useState('');
+  const [editCommentKeepImageIds, setEditCommentKeepImageIds] = useState<number[]>([]);
+
+  const loadTopicDetail = async () => {
+    try {
+      const [topicRes, typesRes, catsRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/topics/${topicId}?userId=${currentUser.id}`),
+        fetch(`${API_BASE_URL}/api/topics/reaction-types`),
+        fetch(`${API_BASE_URL}/api/categories`),
+      ]);
+      if (topicRes.ok) {
+        const data: TopicDetail = await topicRes.json();
+        setTopic(data);
+      }
+      if (typesRes.ok) setReactionTypes(await typesRes.json());
+      if (catsRes.ok) setCategories(await catsRes.json());
+    } catch (err) {
+      console.error('โหลดรายละเอียดกระทู้ไม่สำเร็จ:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleAddComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newComment.trim()) return;
+  useEffect(() => {
+    loadTopicDetail();
+  }, [topicId]);
 
-    const commentItem = {
-      id: Date.now(),
-      author: 'ผู้ใช้งานทดสอบ',
-      authorInitial: 'ผ',
-      createdAt: 'เมื่อสักครู่',
-      content: newComment,
-      likes: 0,
-    };
-
-    setComments([...comments, commentItem]);
-    setNewComment('');
+  // กดรีแอคชันกระทู้
+  const handleTopicReact = async (reactionTypeId: number) => {
+    if (!topic) return;
+    const res = await fetch(`${API_BASE_URL}/api/topics/${topic.id}/react`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUser.id, reactionTypeId }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setTopic({
+        ...topic,
+        reactions: data.reactions,
+        currentUserReactionTypeId: data.currentUserReactionTypeId,
+      });
+    }
   };
+
+  // เริ่มแก้ไขกระทู้
+  const startEditTopic = () => {
+    if (!topic) return;
+    setEditTitle(topic.title);
+    setEditContent(topic.content);
+    setEditCategoryId(topic.categoryId);
+    setEditTags(topic.tags.join(', '));
+    setKeepImageIds(topic.images.map((i) => i.id));
+    setNewTopicFiles([]);
+    setIsEditingTopic(true);
+  };
+
+  // บันทึกแก้ไขกระทู้
+  const handleUpdateTopic = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topic) return;
+    try {
+      const uploaded = await uploadImages(newTopicFiles);
+      const finalImageIds = [...keepImageIds, ...uploaded.map((u) => u.id)];
+      const tagList = editTags.split(',').map((t) => t.trim()).filter(Boolean);
+
+      const res = await fetch(`${API_BASE_URL}/api/topics/${topic.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id,
+          title: editTitle,
+          content: editContent,
+          categoryId: editCategoryId,
+          tags: tagList,
+          imageIds: finalImageIds,
+        }),
+      });
+
+      if (!res.ok) throw new Error('แก้ไขกระทู้ไม่สำเร็จ');
+      setIsEditingTopic(false);
+      await loadTopicDetail();
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  // ลบกระทู้
+  const handleDeleteTopic = async () => {
+    if (!topic || !window.confirm('ยืนยันการลบกระทู้นี้? (ความคิดเห็นทั้งหมดจะถูกลบด้วย)')) return;
+    const res = await fetch(`${API_BASE_URL}/api/topics/${topic.id}?userId=${currentUser.id}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      onBack();
+    } else {
+      alert('ไม่สามารถลบกระทู้ได้');
+    }
+  };
+
+  // ส่งคอมเมนต์ใหม่ / ตอบกลับ
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topic || !newComment.trim()) return;
+
+    try {
+      const uploaded = await uploadImages(commentFiles);
+      const res = await fetch(`${API_BASE_URL}/api/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: newComment,
+          topicId: topic.id,
+          authorId: currentUser.id,
+          parentCommentId: replyingTo ? replyingTo.id : null,
+          imageIds: uploaded.map((u) => u.id),
+        }),
+      });
+
+      if (!res.ok) throw new Error('ส่งความคิดเห็นไม่สำเร็จ');
+      setNewComment('');
+      setCommentFiles([]);
+      setReplyingTo(null);
+      await loadTopicDetail();
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  // กดรีแอคชันคอมเมนต์
+  const handleCommentReact = async (commentId: number, reactionTypeId: number) => {
+    const res = await fetch(`${API_BASE_URL}/api/comments/${commentId}/react`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUser.id, reactionTypeId }),
+    });
+    if (res.ok) {
+      await loadTopicDetail();
+    }
+  };
+
+  // บันทึกแก้ไขคอมเมนต์
+  const handleUpdateComment = async (commentId: number) => {
+    if (!editCommentContent.trim()) return;
+    const res = await fetch(`${API_BASE_URL}/api/comments/${commentId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: currentUser.id,
+        content: editCommentContent,
+        imageIds: editCommentKeepImageIds,
+      }),
+    });
+    if (res.ok) {
+      setEditingCommentId(null);
+      await loadTopicDetail();
+    }
+  };
+
+  // ลบคอมเมนต์
+  const handleDeleteComment = async (commentId: number) => {
+    if (!window.confirm('ยืนยันการลบความคิดเห็นนี้?')) return;
+    const res = await fetch(`${API_BASE_URL}/api/comments/${commentId}?userId=${currentUser.id}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      await loadTopicDetail();
+    }
+  };
+
+  // ฟังก์ชันวาดคอมเมนต์แบบ Recursive (รองรับตอบกลับซ้อนชั้น)
+  const renderCommentNode = (c: CommentNode, depth = 0) => (
+    <div
+      key={c.id}
+      style={{
+        marginLeft: depth > 0 ? '36px' : '0',
+        borderLeft: depth > 0 ? '2px solid #e2e8f0' : 'none',
+        paddingLeft: depth > 0 ? '14px' : '0',
+      }}
+    >
+      <div className="comment-item">
+        <div className="comment-avatar">{c.authorDisplayName.charAt(0).toUpperCase()}</div>
+        <div className="comment-body">
+          <div className="comment-meta">
+            <span className="comment-author">{c.authorDisplayName}</span>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+              <span className="comment-time">
+                {formatThaiDate(c.createdAt)}
+                {c.updatedAt && ` • แก้ไขล่าสุด ${formatThaiDate(c.updatedAt)}`}
+              </span>
+              {c.authorId === currentUser.id && editingCommentId !== c.id && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingCommentId(c.id);
+                      setEditCommentContent(c.content);
+                      setEditCommentKeepImageIds(c.images.map((i) => i.id));
+                    }}
+                    style={{ fontSize: '12px', color: '#0284c7', background: 'none', border: 'none', cursor: 'pointer' }}
+                  >
+                    แก้ไข
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteComment(c.id)}
+                    style={{ fontSize: '12px', color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer' }}
+                  >
+                    ลบ
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {editingCommentId === c.id ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <textarea
+                className="comment-textarea"
+                rows={3}
+                value={editCommentContent}
+                onChange={(e) => setEditCommentContent(e.target.value)}
+              />
+              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                <button type="button" className="btn-cancel" onClick={() => setEditingCommentId(null)}>
+                  ยกเลิก
+                </button>
+                <button type="button" className="btn-submit-comment" onClick={() => handleUpdateComment(c.id)}>
+                  บันทึกการแก้ไข
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="comment-text">{c.content}</p>
+              {c.images.length > 0 && (
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+                  {c.images.map((img) => (
+                    <img
+                      key={img.id}
+                      src={resolveImageUrl(img.fileUrl)}
+                      alt="comment attachment"
+                      style={{ maxWidth: '220px', maxHeight: '180px', borderRadius: '8px', objectFit: 'cover' }}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* แถบ Reaction & ตอบกลับของคอมเมนต์ */}
+          <div className="comment-footer" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {reactionTypes.map((rt) => {
+              const count = c.reactions.find((r) => r.reactionTypeId === rt.id)?.count || 0;
+              const isSelected = c.currentUserReactionTypeId === rt.id;
+              return (
+                <button
+                  key={rt.id}
+                  type="button"
+                  onClick={() => handleCommentReact(c.id, rt.id)}
+                  style={{
+                    padding: '2px 8px',
+                    borderRadius: '12px',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    border: isSelected ? '1px solid #d00000' : '1px solid #e2e8f0',
+                    backgroundColor: isSelected ? '#fef2f2' : '#f8fafc',
+                  }}
+                >
+                  {rt.emoji} {count > 0 ? count : ''}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => {
+                setReplyingTo({ id: c.id, author: c.authorDisplayName });
+                document.getElementById('comment-box')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              style={{ fontSize: '12px', color: '#475569', background: 'none', border: 'none', cursor: 'pointer', marginLeft: '6px', fontWeight: 600 }}
+            >
+              ↩ ตอบกลับ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* วาดคอมเมนต์ตอบกลับย่อย */}
+      {c.replies.map((reply) => renderCommentNode(reply, depth + 1))}
+    </div>
+  );
+
+  if (loading) {
+    return <div style={{ color: '#ffffff', textAlign: 'center', paddingTop: '80px' }}>กำลังโหลดเนื้อหากระทู้...</div>;
+  }
+
+  if (!topic) {
+    return (
+      <div style={{ color: '#ffffff', textAlign: 'center', paddingTop: '80px' }}>
+        <p>ไม่พบกระทู้นี้</p>
+        <button type="button" onClick={onBack} className="btn-back">← กลับหน้าหลัก</button>
+      </div>
+    );
+  }
 
   return (
     <div className="topic-detail-layout">
-      {/* Header ย่อยด้านบน */}
       <header className="detail-header">
         <div className="detail-header-inner">
           <button type="button" onClick={onBack} className="btn-back">
             ← กลับหน้าหลัก
           </button>
-          <span className="detail-header-badge">{MOCK_TOPIC.category}</span>
+          <span className="detail-header-badge">{topic.categoryName}</span>
           <div style={{ width: '80px' }} />
         </div>
       </header>
@@ -91,48 +365,196 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({ onBack }) => {
       <main className="detail-container">
         {/* ตัวกระทู้หลัก */}
         <article className="panel-card topic-main-card">
-          <div className="topic-header-section">
-            <span className="badge-category">{MOCK_TOPIC.category}</span>
-            <h1 className="main-title">{MOCK_TOPIC.title}</h1>
-            
-            <div className="author-bar">
-              <div className="author-avatar">{MOCK_TOPIC.authorInitial}</div>
-              <div className="author-info">
-                <span className="author-name">{MOCK_TOPIC.author}</span>
-                <span className="post-date">โพสต์เมื่อ {MOCK_TOPIC.createdAt}</span>
+          {isEditingTopic ? (
+            <form onSubmit={handleUpdateTopic} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <h3 className="section-title">แก้ไขกระทู้</h3>
+              <select
+                value={editCategoryId}
+                onChange={(e) => setEditCategoryId(Number(e.target.value))}
+                className="form-select"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="form-input"
+                required
+              />
+              <textarea
+                rows={7}
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                className="form-textarea"
+                required
+              />
+              <input
+                type="text"
+                placeholder="แท็ก คั่นด้วยจุลภาค ,"
+                value={editTags}
+                onChange={(e) => setEditTags(e.target.value)}
+                className="form-input"
+              />
+
+              {/* จัดการรูปเดิม */}
+              {topic.images.length > 0 && (
+                <div>
+                  <span style={{ fontSize: '13px', color: '#475569' }}>รูปภาพเดิม (คลิกเพื่อนำออก):</span>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+                    {topic.images.map((img) => {
+                      const kept = keepImageIds.includes(img.id);
+                      return (
+                        <div
+                          key={img.id}
+                          onClick={() =>
+                            setKeepImageIds(kept ? keepImageIds.filter((id) => id !== img.id) : [...keepImageIds, img.id])
+                          }
+                          style={{
+                            position: 'relative',
+                            cursor: 'pointer',
+                            opacity: kept ? 1 : 0.35,
+                            border: kept ? '2px solid #16a34a' : '2px dashed #dc2626',
+                            borderRadius: '8px',
+                          }}
+                        >
+                          <img src={resolveImageUrl(img.fileUrl)} alt="" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '6px' }} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <span style={{ fontSize: '13px', color: '#475569' }}>เพิ่มรูปใหม่:</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => e.target.files && setNewTopicFiles(Array.from(e.target.files))}
+                  className="form-input"
+                />
               </div>
-            </div>
-          </div>
 
-          <div className="topic-body-content">
-            {MOCK_TOPIC.content.split('\n').map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button type="button" className="btn-cancel" onClick={() => setIsEditingTopic(false)}>ยกเลิก</button>
+                <button type="submit" className="btn-submit-topic">บันทึกการแก้ไข</button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className="topic-header-section">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="badge-category">{topic.categoryName}</span>
+                  {topic.authorId === currentUser.id && (
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        type="button"
+                        onClick={startEditTopic}
+                        style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
+                      >
+                        ✏️ แก้ไขกระทู้
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeleteTopic}
+                        style={{ padding: '4px 10px', fontSize: '12px', borderRadius: '6px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', cursor: 'pointer' }}
+                      >
+                        🗑️ ลบกระทู้
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-          {/* Tags */}
-          <div className="topic-tags">
-            {MOCK_TOPIC.tags.map((tag) => (
-              <span key={tag} className="tag-pill">#{tag}</span>
-            ))}
-          </div>
+                <h1 className="main-title">{topic.title}</h1>
 
-          {/* Action Button: Like & Views */}
-          <div className="topic-footer-bar">
-            <button 
-              type="button" 
-              className={`btn-like ${isLiked ? 'active' : ''}`}
-              onClick={handleLike}
-            >
-              ❤️ {isLiked ? 'ถูกใจแล้ว' : 'ถูกใจ'} ({likesCount})
-            </button>
-            <span className="view-stat">👁️ เข้าชม {MOCK_TOPIC.views} ครั้ง</span>
-          </div>
+                <div className="author-bar">
+                  <div className="author-avatar">{topic.authorDisplayName.charAt(0).toUpperCase()}</div>
+                  <div className="author-info">
+                    <span className="author-name">{topic.authorDisplayName}</span>
+                    <span className="post-date">
+                      โพสต์เมื่อ {formatThaiDate(topic.createdAt)}
+                      {topic.updatedAt && ` • แก้ไขล่าสุด ${formatThaiDate(topic.updatedAt)}`}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="topic-body-content">
+                {topic.content.split('\n').map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+
+              {/* รูปภาพประกอบกระทู้ */}
+              {topic.images.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                  {topic.images.map((img) => (
+                    <a key={img.id} href={resolveImageUrl(img.fileUrl)} target="_blank" rel="noreferrer">
+                      <img
+                        src={resolveImageUrl(img.fileUrl)}
+                        alt="topic attachment"
+                        style={{ width: '100%', maxHeight: '360px', objectFit: 'cover', borderRadius: '10px', border: '1px solid #e2e8f0' }}
+                      />
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {/* Tags */}
+              {topic.tags.length > 0 && (
+                <div className="topic-tags">
+                  {topic.tags.map((tag) => (
+                    <span key={tag} className="tag-pill">#{tag}</span>
+                  ))}
+                </div>
+              )}
+
+              {/* แถบ Reaction หลายอารมณ์ & ยอดเข้าชม */}
+              <div className="topic-footer-bar" style={{ flexWrap: 'wrap', gap: '10px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {reactionTypes.map((rt) => {
+                    const count = topic.reactions.find((r) => r.reactionTypeId === rt.id)?.count || 0;
+                    const isSelected = topic.currentUserReactionTypeId === rt.id;
+                    return (
+                      <button
+                        key={rt.id}
+                        type="button"
+                        className={`btn-like ${isSelected ? 'active' : ''}`}
+                        onClick={() => handleTopicReact(rt.id)}
+                        title={rt.label}
+                      >
+                        {rt.emoji} {rt.label} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="view-stat">👁️ เข้าชม {topic.views} ครั้ง</span>
+              </div>
+            </>
+          )}
         </article>
 
-        {/* ส่วนกล่องเขียน Comment */}
-        <section className="panel-card comment-input-card">
-          <h3 className="section-title">แสดงความคิดเห็น</h3>
+        {/* กล่องเขียน Comment */}
+        <section id="comment-box" className="panel-card comment-input-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <h3 className="section-title" style={{ margin: 0 }}>
+              {replyingTo ? `กำลังตอบกลับคุณ ${replyingTo.author}` : 'แสดงความคิดเห็น'}
+            </h3>
+            {replyingTo && (
+              <button
+                type="button"
+                onClick={() => setReplyingTo(null)}
+                style={{ fontSize: '12px', color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer' }}
+              >
+                ✕ ยกเลิกการตอบกลับ
+              </button>
+            )}
+          </div>
+
           <form onSubmit={handleAddComment}>
             <textarea
               className="comment-textarea"
@@ -142,9 +564,16 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({ onBack }) => {
               onChange={(e) => setNewComment(e.target.value)}
               required
             />
-            <div className="comment-actions">
+            <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => e.target.files && setCommentFiles(Array.from(e.target.files))}
+                style={{ fontSize: '13px' }}
+              />
               <button type="submit" className="btn-submit-comment">
-                ส่งความคิดเห็น
+                {replyingTo ? 'ส่งคำตอบกลับ' : 'ส่งความคิดเห็น'}
               </button>
             </div>
           </form>
@@ -152,27 +581,17 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({ onBack }) => {
 
         {/* รายการความคิดเห็น */}
         <section className="panel-card comments-list-card">
-          <h3 className="section-title">ความคิดเห็น ({comments.length})</h3>
-          
-          <div className="comments-feed">
-            {comments.map((c, index) => (
-              <div key={c.id} className="comment-item">
-                <div className="comment-avatar">{c.authorInitial}</div>
-                <div className="comment-body">
-                  <div className="comment-meta">
-                    <span className="comment-author">#{index + 1} {c.author}</span>
-                    <span className="comment-time">{c.createdAt}</span>
-                  </div>
-                  <p className="comment-text">{c.content}</p>
-                  <div className="comment-footer">
-                    <button type="button" className="btn-mini-like">
-                      🤍 ถูกใจ ({c.likes})
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <h3 className="section-title">ความคิดเห็น ({topic.comments.length})</h3>
+
+          {topic.comments.length === 0 ? (
+            <p style={{ color: '#94a3b8', fontSize: '14px', textAlign: 'center', padding: '16px 0' }}>
+              ยังไม่มีความคิดเห็น เป็นคนแรกที่เริ่มพูดคุยได้เลย!
+            </p>
+          ) : (
+            <div className="comments-feed">
+              {topic.comments.map((c) => renderCommentNode(c))}
+            </div>
+          )}
         </section>
       </main>
     </div>
