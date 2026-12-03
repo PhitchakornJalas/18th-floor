@@ -31,3 +31,85 @@ GET {{host}}/api/categories/cp463
 
 #### เจอ
 GET {{host}}/api/categories/general
+
+### 5. ดึงรายการอีโมจิความรู้สึกทั้งหมด
+GET {{host}}/api/topics/reaction-types
+
+### 6. ดึงรายการกระทู้ทั้งหมด (กรอง ?category=dev หรือ ?tag=dotnet ได้)
+GET {{host}}/api/topics
+
+### 7. อ่านรายละเอียดกระทู้ที่
+### ไม่เจอ
+GET {{host}}/api/topics/3?userId=3
+
+### เจอ กระทู้ 2
+GET {{host}}/api/topics/2?userId=3
+
+### 8. ดึงรายการแท็กทั้งหมดเรียงตามจำนวนกระทู้ที่ใช้งาน
+GET {{host}}/api/topics/tags
+
+### 9. ตั้งกระทู้ใหม่พร้อมแท็กและรูปภาพ
+POST {{host}}/api/topics
+Content-Type: application/json
+
+{
+  "title": "ทดสอบตั้งกระทู้จาก API",
+  "content": "เนื้อหากระทู้ทดสอบการทำงานของตาราง Topics, Tags, TopicTags และ TopicImages",
+  "categoryId": 3,
+  "authorId": 3,
+  "tags": ["dotnet", "api-test"],
+  "imageIds": [7]
+}
+
+### 10. กด/เปลี่ยน/ยกเลิกรีแอคชันบนกระทู้ที่ 
+POST {{host}}/api/topics/3/react
+Content-Type: application/json
+
+{
+  "userId": 6,
+  "reactionTypeId": 5
+}
+
+### 11. เพิ่มคอมเมนต์หลักในกระทู้ที่ 1 
+POST {{host}}/api/comments
+Content-Type: application/json
+
+{
+  "content": "ทดสอบคอมเมนต์หลักจาก API พร้อมแนบรูปภาพครับ",
+  "topicId": 3,
+  "authorId": 6,
+  "parentCommentId": null,
+  "imageIds": [7]
+}
+
+### 12. ตอบกลับคอมเมนต์ย่อย (สมมติตอบกลับ Comment Id = 3)
+POST {{host}}/api/comments
+Content-Type: application/json
+
+{
+  "content": "ทดสอบตอบกลับคอมเมนต์ย่อยครับ",
+  "topicId": 3,
+  "authorId": 5,
+  "parentCommentId": 4,
+  "imageIds": []
+}
+
+### 13. กด/เปลี่ยน/ยกเลิกรีแอคชันบนคอมเมนต์ที่ 2
+POST {{host}}/api/comments/4/react
+Content-Type: application/json
+
+{
+  "userId": 4,
+  "reactionTypeId": 5
+}
+
+### 14. ทดสอบอัปโหลดรูปภาพจริง
+POST {{host}}/api/images/upload
+Content-Type: multipart/form-data; boundary=boundary123
+
+--boundary123
+Content-Disposition: form-data; name="file"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./test.jpg
+--boundary123--
