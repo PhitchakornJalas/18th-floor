@@ -287,6 +287,68 @@ Delete Topic or Comment
 | `CommentId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิงรหัสคอมเมนต์จาก `Comments(Id)` (เป็น `NULL` หากเป็นการกดให้กระทู้) |
 
 ## Project Structure
+```text
+18th-floor/
+├── database/                         # สคริปต์ฐานข้อมูล PostgreSQL
+│   ├── setup_table.sql               # สร้างโครงสร้างตารางทั้งหมด 11 ตาราง + Constraints & Indexes
+│   └── insert_data.sql               # ข้อมูลตั้งต้น (Seed Data) สำหรับทดสอบระบบ
+│
+├── server/                           # ฝั่ง Backend (ASP.NET Core Web API + EF Core)
+│   └── Floor18.Api/
+│       ├── Controllers/              # จัดการ RESTful API Endpoints
+│       │   ├── AuthController.cs     # เข้าสู่ระบบและดึงข้อมูลผู้ใช้งาน
+│       │   ├── CategoriesController.cs # ดึงรายการห้องพูดคุย รูปปก และจำนวนกระทู้
+│       │   ├── TopicsController.cs   # จัดการกระทู้ แท็ก รีแอคชัน และระบบค้นหา/กรอง
+│       │   ├── CommentsController.cs # จัดการคอมเมนต์หลัก ตอบกลับย่อย และรีแอคชันคอมเมนต์
+│       │   └── ImagesController.cs   # อัปโหลดไฟล์รูปภาพ (Single & Multiple Upload)
+│       │
+│       ├── Data/
+│       │   └── AppDbContext.cs       # ตั้งค่า EF Core DbContext และความสัมพันธ์ของตาราง
+│       │
+│       ├── DTOs/                     # Data Transfer Objects สำหรับ Request & Response
+│       │   ├── AuthDtos.cs
+│       │   ├── CategoryDtos.cs
+│       │   ├── TopicDtos.cs
+│       │   └── CommentDtos.cs
+│       │
+│       ├── Models/                   # Entity Models แมปตรงกับตารางใน PostgreSQL (10 Models)
+│       │   ├── User.cs
+│       │   ├── Image.cs
+│       │   ├── Category.cs
+│       │   ├── Topic.cs
+│       │   ├── TopicImage.cs
+│       │   ├── Tag.cs
+│       │   ├── Comment.cs
+│       │   ├── CommentImage.cs
+│       │   ├── ReactionType.cs
+│       │   └── Reaction.cs
+│       │
+│       ├── wwwroot/
+│       │   └── uploads/              # โฟลเดอร์เก็บรูปภาพตั้งต้นและรูปที่ผู้ใช้อัปโหลดจริง
+│       │
+│       ├── appsettings.json          # ตั้งค่า Connection String เชื่อมต่อ PostgreSQL
+│       ├── Floor18.Api.http          # ไฟล์สำหรับยิงทดสอบ API Endpoints ทั้งหมด
+│       └── Program.cs                # ตั้งค่า Services, CORS, Static Files และ Middleware
+│
+├── client/                           # ฝั่ง Frontend (React + TypeScript + Vite)
+│   └── src/
+│       ├── pages/                    # หน้าจอหลักของแอปพลิเคชัน
+│       │   ├── LoginPage.tsx         # หน้าเข้าสู่ระบบ
+│       │   ├── LoginPage.css
+│       │   ├── DashboardPage.tsx     # หน้าฟีดกระทู้ ห้องพูดคุย แท็กยอดนิยม และค้นหา
+│       │   ├── DashboardPage.css
+│       │   ├── CreateTopicPage.tsx   # หน้าตั้งกระทู้ใหม่ พร้อมแนบรูปภาพและแท็ก
+│       │   ├── CreateTopicPage.css
+│       │   ├── TopicDetailPage.tsx   # หน้าอ่านกระทู้ รีแอคชัน คอมเมนต์ซ้อนชั้น และแก้ไข/ลบ
+│       │   └── TopicDetailPage.css
+│       │
+│       ├── api.ts                    # ศูนย์รวม API Base URL, TypeScript Interfaces และ Helper Functions
+│       ├── App.tsx                   # จัดการ Session ผู้ใช้ (localStorage) และเปลี่ยนหน้า (Routing)
+│       ├── index.css                 # ธีมสีหลักและ Global Styles
+│       └── main.tsx                  # จุดเริ่มต้นการทำงานของ React
+│
+└── README.md                         # เอกสารอธิบายโปรเจกต์ คู่มือติดตั้ง และ Database Dictionary
+```
 
 ## Getting Started
 
