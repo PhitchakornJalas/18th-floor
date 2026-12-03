@@ -35,6 +35,24 @@ public class TopicsController : ControllerBase
         return Ok(types);
     }
 
+    // 1.5 GET: api/topics/tags (ดึงรายการแท็กทั้งหมดพร้อมจำนวนกระทู้ เรียงตามความนิยม)
+    [HttpGet("tags")]
+    public async Task<ActionResult<IEnumerable<TagResponse>>> GetTags()
+    {
+        var tags = await _context.Tags
+            .Select(t => new TagResponse
+            {
+                Id = t.Id,
+                Name = t.Name,
+                TopicCount = t.Topics.Count
+            })
+            .OrderByDescending(t => t.TopicCount)
+            .ThenBy(t => t.Name)
+            .ToListAsync();
+
+        return Ok(tags);
+    }
+
     // 2. GET: api/topics?category=dev&tag=dotnet&search=ef&sort=popular
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TopicListItemResponse>>> GetTopics(
