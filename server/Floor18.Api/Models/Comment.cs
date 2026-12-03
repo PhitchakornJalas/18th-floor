@@ -16,5 +16,6 @@ public class Comment
 
     public int? ParentCommentId { get; set; }
     public List<Comment> Replies { get; set; } = new();
+    public List<CommentImage> CommentImages { get; set; } = new();
     public List<Reaction> Reactions { get; set; } = new();
 }
