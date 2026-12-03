@@ -100,6 +100,7 @@ public class CommentsController : ControllerBase
             Id = created.Id,
             Content = created.Content,
             CreatedAt = created.CreatedAt,
+            UpdatedAt = created.UpdatedAt,
             AuthorId = created.AuthorId,
             AuthorDisplayName = created.Author?.DisplayName ?? "ไม่ระบุตัวตน",
             ParentCommentId = created.ParentCommentId,
@@ -116,6 +117,65 @@ public class CommentsController : ControllerBase
             Reactions = new List<ReactionSummaryDto>(),
             CurrentUserReactionTypeId = null,
             Replies = new List<CommentNodeResponse>()
+        });
+    }
+
+    // 1.5 PUT: api/comments/{id} (แก้ไขคอมเมนต์ของตัวเอง + อัปเดต Images และ UpdatedAt)
+    [HttpPut("{id}")]
+    public async Task<ActionResult> UpdateComment(int id, [FromBody] UpdateCommentRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Content))
+        {
+            return BadRequest(new { message = "กรุณากรอกข้อความแสดงความคิดเห็น" });
+        }
+
+        var comment = await _context.Comments
+            .Include(c => c.CommentImages)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (comment == null) return NotFound(new { message = "ไม่พบความคิดเห็นที่ต้องการแก้ไข" });
+
+        // ตรวจสอบสิทธิ์เจ้าของคอมเมนต์
+        if (comment.AuthorId != request.UserId)
+        {
+            return Forbid();
+        }
+
+        comment.Content = request.Content.Trim();
+        comment.UpdatedAt = DateTime.UtcNow;
+
+        // อัปเดต CommentImages
+        _context.CommentImages.RemoveRange(comment.CommentImages);
+        if (request.ImageIds.Count > 0)
+        {
+            var validImageIds = await _context.Images
+                .Where(i => request.ImageIds.Contains(i.Id))
+                .Select(i => i.Id)
+                .ToListAsync();
+
+            for (int i = 0; i < request.ImageIds.Count; i++)
+            {
+                var imgId = request.ImageIds[i];
+                if (validImageIds.Contains(imgId) && !comment.CommentImages.Any(ci => ci.ImageId == imgId))
+                {
+                    comment.CommentImages.Add(new CommentImage
+                    {
+                        CommentId = comment.Id,
+                        ImageId = imgId,
+                        SortOrder = i + 1
+                    });
+                }
+            }
+        }
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            id = comment.Id,
+            content = comment.Content,
+            updatedAt = comment.UpdatedAt,
+            message = "แก้ไขความคิดเห็นเรียบร้อยแล้ว"
         });
     }
 
