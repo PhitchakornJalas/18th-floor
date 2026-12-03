@@ -59,11 +59,11 @@ INSERT INTO "CommentImages" ("CommentId", "ImageId", "SortOrder") VALUES
 
 -- 11. ReactionTypes
 INSERT INTO "ReactionTypes" ("Code", "Label", "Emoji") VALUES
-('like', 'ถูกใจ', 'fa-regular fa-thumbs-up'),
-('love', 'รักเลย', 'fa-regular fa-heart'),
-('haha', 'ฮ่าๆ', 'fa-regular fa-face-grin-squint-tears'),
-('wow', 'ว้าว', 'fa-regular fa-face-surprise'),
-('sad', 'เศร้า', 'fa-regular fa-face-sad-cry');
+('like', 'ถูกใจ', '👍🏻'),
+('love', 'รักเลย', '❤️'),
+('haha', 'ฮ่าๆ', '🤣'),
+('wow', 'ว้าว', '😮'),
+('sad', 'เศร้า', '😢');
 
 -- 12. Reactions
 INSERT INTO "Reactions" ("ReactionTypeId", "UserId", "TopicId", "CommentId") VALUES
