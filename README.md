@@ -269,7 +269,7 @@ Delete Topic or Comment
 | `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวประเภทความรู้สึก |
 | `Code` | `VARCHAR(20)` | `UNIQUE`, `NOT NULL` | รหัสอ้างอิงในระบบ (เช่น `like`, `love`, `haha`, `wow`, `sad`) |
 | `Label` | `VARCHAR(50)` | `NOT NULL` | คำอธิบายความรู้สึกภาษาไทย (เช่น ถูกใจ, รักเลย, ฮ่าๆ) |
-| `Emoji` | `VARCHAR(10)` | `NOT NULL` | สัญลักษณ์ที่แสดงผลบนหน้าเว็บ |
+| `Emoji` | `VARCHAR(50)` | `NOT NULL` | สัญลักษณ์ที่แสดงผลบนหน้าเว็บ |
 
 ---
 
