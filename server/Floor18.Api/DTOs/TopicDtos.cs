@@ -95,3 +95,13 @@ public class TagResponse
     public string Name { get; set; } = string.Empty;
     public int TopicCount { get; set; }
 }
+
+public class UpdateTopicRequest
+{
+    public int UserId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public int CategoryId { get; set; }
+    public List<string> Tags { get; set; } = new();
+    public List<int> ImageIds { get; set; } = new();
+}
