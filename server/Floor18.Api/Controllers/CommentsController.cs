@@ -144,25 +144,28 @@ public class CommentsController : ControllerBase
         comment.Content = request.Content.Trim();
         comment.UpdatedAt = DateTime.UtcNow;
 
-        // อัปเดต CommentImages
+        // อัปเดต CommentImages (ล้างของเดิมลง DB ก่อน แล้วค่อยผูกชุดใหม่)
         _context.CommentImages.RemoveRange(comment.CommentImages);
+        await _context.SaveChangesAsync();
+
         if (request.ImageIds.Count > 0)
         {
+            var distinctIds = request.ImageIds.Distinct().ToList();
             var validImageIds = await _context.Images
-                .Where(i => request.ImageIds.Contains(i.Id))
+                .Where(i => distinctIds.Contains(i.Id))
                 .Select(i => i.Id)
                 .ToListAsync();
 
-            for (int i = 0; i < request.ImageIds.Count; i++)
+            int order = 1;
+            foreach (var imgId in distinctIds)
             {
-                var imgId = request.ImageIds[i];
-                if (validImageIds.Contains(imgId) && !comment.CommentImages.Any(ci => ci.ImageId == imgId))
+                if (validImageIds.Contains(imgId))
                 {
-                    comment.CommentImages.Add(new CommentImage
+                    _context.CommentImages.Add(new CommentImage
                     {
                         CommentId = comment.Id,
                         ImageId = imgId,
-                        SortOrder = i + 1
+                        SortOrder = order++
                     });
                 }
             }
