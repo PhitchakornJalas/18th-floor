@@ -7,6 +7,7 @@ public class Topic
     public string Content { get; set; } = string.Empty;
     public int Views { get; set; } = 0;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
 
     public int CategoryId { get; set; }
     public Category? Category { get; set; }
