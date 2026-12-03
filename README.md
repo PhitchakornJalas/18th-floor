@@ -289,3 +289,54 @@ Delete Topic or Comment
 ## Project Structure
 
 ## Getting Started
+
+ทำตามขั้นตอนต่อไปนี้เพื่อติดตั้งและรันโปรเจกต์ **18th-floor** บนเครื่องของคุณ
+
+---
+
+### 1. ตั้งค่าฐานข้อมูล
+1. เปิดโปรแกรม **pgAdmin 4** และสร้างฐานข้อมูลใหม่ชื่อ **`floor18_db`**
+2. คลิกขวาที่ `floor18_db` > เลือก **Query Tool**
+3. เปิดและรันไฟล์ **`setup_table.sql`** เพื่อสร้างโครงสร้างตารางทั้ง 11 ตาราง
+4. เปิดและรันไฟล์ **`insert_data.sql`** เพื่อเพิ่มข้อมูลตั้งต้นสำหรับทดสอบระบบ
+
+---
+
+### 2. ตั้งค่าการเชื่อมต่อฝั่ง Backend (`appsettings.json`)
+เข้าไปที่โฟลเดอร์ `server/Floor18.Api` และสร้างไฟล์ **`appsettings.json`** (หรือแก้ไขจากไฟล์ตัวอย่าง) โดยระบุ `Username` และ `Password` ของ PostgreSQL ให้ถูกต้อง:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=floor18_db;Username=your_username;Password=your_password"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}
+```
+
+---
+
+### 3. รันระบบ (Run Application)
+
+เปิด Terminal แยกเป็น 2 หน้าต่างเพื่อรันทั้งฝั่ง Backend และ Frontend พร้อมกัน:
+
+#### 🔹 Terminal 1: รัน Backend (ASP.NET Core Web API)
+```bash
+cd server/Floor18.Api
+dotnet run
+```
+> ระบบ API จะพร้อมใช้งานที่ `http://localhost:5068`
+
+#### 🔹 Terminal 2: รัน Frontend (React + Vite)
+```bash
+cd client
+npm install
+npm run dev
+```
+> เปิดเบราว์เซอร์ไปที่ `http://localhost:5173` เพื่อเริ่มใช้งานเว็บบอร์ด
