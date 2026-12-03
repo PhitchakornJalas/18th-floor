@@ -70,7 +70,7 @@ Content-Type: application/json
   "reactionTypeId": 5
 }
 
-### 11. เพิ่มคอมเมนต์หลักในกระทู้ที่ 1 
+### 11. เพิ่มคอมเมนต์หลักในกระทู้ที่ 3
 POST {{host}}/api/comments
 Content-Type: application/json
 
