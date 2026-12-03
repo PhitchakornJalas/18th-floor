@@ -88,3 +88,10 @@ public class ReactRequest
     public int UserId { get; set; }
     public int ReactionTypeId { get; set; }
 }
+
+public class TagResponse
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public int TopicCount { get; set; }
+}
