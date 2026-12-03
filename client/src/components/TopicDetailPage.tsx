@@ -46,6 +46,7 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
   const [editCommentContent, setEditCommentContent] = useState('');
   const [editCommentKeepImageIds, setEditCommentKeepImageIds] = useState<number[]>([]);
+  const [editCommentNewFiles, setEditCommentNewFiles] = useState<File[]>([]);
 
   const loadTopicDetail = async () => {
     try {
@@ -125,6 +126,7 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
 
       if (!res.ok) throw new Error('แก้ไขกระทู้ไม่สำเร็จ');
       setIsEditingTopic(false);
+      setNewTopicFiles([]);
       await loadTopicDetail();
     } catch (err: any) {
       alert(err.message);
@@ -185,21 +187,29 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
     }
   };
 
-  // บันทึกแก้ไขคอมเมนต์
+  // บันทึกแก้ไขคอมเมนต์ (รองรับเก็บรูปเดิม + ลบรูปเดิม + อัปโหลดรูปใหม่)
   const handleUpdateComment = async (commentId: number) => {
     if (!editCommentContent.trim()) return;
-    const res = await fetch(`${API_BASE_URL}/api/comments/${commentId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId: currentUser.id,
-        content: editCommentContent,
-        imageIds: editCommentKeepImageIds,
-      }),
-    });
-    if (res.ok) {
+    try {
+      const uploaded = await uploadImages(editCommentNewFiles);
+      const finalImageIds = [...editCommentKeepImageIds, ...uploaded.map((u) => u.id)];
+
+      const res = await fetch(`${API_BASE_URL}/api/comments/${commentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: currentUser.id,
+          content: editCommentContent,
+          imageIds: finalImageIds,
+        }),
+      });
+
+      if (!res.ok) throw new Error('แก้ไขความคิดเห็นไม่สำเร็จ');
       setEditingCommentId(null);
+      setEditCommentNewFiles([]);
       await loadTopicDetail();
+    } catch (err: any) {
+      alert(err.message);
     }
   };
 
@@ -242,6 +252,7 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
                       setEditingCommentId(c.id);
                       setEditCommentContent(c.content);
                       setEditCommentKeepImageIds(c.images.map((i) => i.id));
+                      setEditCommentNewFiles([]);
                     }}
                     style={{ fontSize: '12px', color: '#0284c7', background: 'none', border: 'none', cursor: 'pointer' }}
                   >
@@ -260,15 +271,83 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
           </div>
 
           {editingCommentId === c.id ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <textarea
                 className="comment-textarea"
                 rows={3}
                 value={editCommentContent}
                 onChange={(e) => setEditCommentContent(e.target.value)}
               />
+
+              {/* จัดการรูปเดิมของคอมเมนต์ (คลิกเพื่อนำออก/เก็บไว้) */}
+              {c.images.length > 0 && (
+                <div>
+                  <span style={{ fontSize: '12px', color: '#475569' }}>รูปภาพเดิม (คลิกเพื่อนำออก):</span>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
+                    {c.images.map((img) => {
+                      const kept = editCommentKeepImageIds.includes(img.id);
+                      return (
+                        <div
+                          key={img.id}
+                          onClick={() =>
+                            setEditCommentKeepImageIds(
+                              kept
+                                ? editCommentKeepImageIds.filter((id) => id !== img.id)
+                                : [...editCommentKeepImageIds, img.id]
+                            )
+                          }
+                          style={{
+                            cursor: 'pointer',
+                            opacity: kept ? 1 : 0.35,
+                            border: kept ? '2px solid #16a34a' : '2px dashed #dc2626',
+                            borderRadius: '8px',
+                          }}
+                        >
+                          <img
+                            src={resolveImageUrl(img.fileUrl)}
+                            alt=""
+                            style={{ width: '72px', height: '72px', objectFit: 'cover', borderRadius: '6px', display: 'block' }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* อัปโหลดรูปใหม่เพิ่มในคอมเมนต์ */}
+              <div>
+                <span style={{ fontSize: '12px', color: '#475569' }}>เพิ่มรูปใหม่: </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => e.target.files && setEditCommentNewFiles(Array.from(e.target.files))}
+                  style={{ fontSize: '12px' }}
+                />
+                {editCommentNewFiles.length > 0 && (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+                    {editCommentNewFiles.map((file, idx) => (
+                      <img
+                        key={idx}
+                        src={URL.createObjectURL(file)}
+                        alt="preview"
+                        style={{ width: '72px', height: '72px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                <button type="button" className="btn-cancel" onClick={() => setEditingCommentId(null)}>
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={() => {
+                    setEditingCommentId(null);
+                    setEditCommentNewFiles([]);
+                  }}
+                >
                   ยกเลิก
                 </button>
                 <button type="button" className="btn-submit-comment" onClick={() => handleUpdateComment(c.id)}>
@@ -420,7 +499,11 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
                             borderRadius: '8px',
                           }}
                         >
-                          <img src={resolveImageUrl(img.fileUrl)} alt="" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '6px' }} />
+                          <img
+                            src={resolveImageUrl(img.fileUrl)}
+                            alt=""
+                            style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '6px', display: 'block' }}
+                          />
                         </div>
                       );
                     })}
@@ -437,10 +520,31 @@ export const TopicDetailPage: React.FC<TopicDetailPageProps> = ({
                   onChange={(e) => e.target.files && setNewTopicFiles(Array.from(e.target.files))}
                   className="form-input"
                 />
+                {newTopicFiles.length > 0 && (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                    {newTopicFiles.map((file, idx) => (
+                      <img
+                        key={idx}
+                        src={URL.createObjectURL(file)}
+                        alt="preview"
+                        style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                <button type="button" className="btn-cancel" onClick={() => setIsEditingTopic(false)}>ยกเลิก</button>
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={() => {
+                    setIsEditingTopic(false);
+                    setNewTopicFiles([]);
+                  }}
+                >
+                  ยกเลิก
+                </button>
                 <button type="submit" className="btn-submit-topic">บันทึกการแก้ไข</button>
               </div>
             </form>
