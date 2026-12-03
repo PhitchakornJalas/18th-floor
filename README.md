@@ -273,7 +273,7 @@ Delete Topic or Comment
 <img src="StateDiagram/Reaction.png" alt="Reaction Toggle State" width="500" />
 
 ### Image Attachment Lifecycle State
-<img src="StateDiagram/Image.png" alt="Image Attachment Lifecycle State" width="500" />
+<img src="StateDiagram/ImageA.png" alt="Image Attachment Lifecycle State" width="500" />
 
 ## Project Structure
 ```text
