@@ -364,25 +364,28 @@ public class TopicsController : ControllerBase
             }
         }
 
-        // อัปเดต TopicImages (ล้างความสัมพันธ์รูปเดิมแล้วผูกชุดใหม่เรียง SortOrder)
+        // อัปเดต TopicImages (ล้างความสัมพันธ์รูปเดิมลง DB ก่อน แล้วค่อยผูกชุดใหม่)
         _context.TopicImages.RemoveRange(topic.TopicImages);
+        await _context.SaveChangesAsync();
+
         if (request.ImageIds.Count > 0)
         {
+            var distinctIds = request.ImageIds.Distinct().ToList();
             var validImageIds = await _context.Images
-                .Where(i => request.ImageIds.Contains(i.Id))
+                .Where(i => distinctIds.Contains(i.Id))
                 .Select(i => i.Id)
                 .ToListAsync();
 
-            for (int i = 0; i < request.ImageIds.Count; i++)
+            int order = 1;
+            foreach (var imgId in distinctIds)
             {
-                var imgId = request.ImageIds[i];
-                if (validImageIds.Contains(imgId) && !topic.TopicImages.Any(ti => ti.ImageId == imgId))
+                if (validImageIds.Contains(imgId))
                 {
-                    topic.TopicImages.Add(new TopicImage
+                    _context.TopicImages.Add(new TopicImage
                     {
                         TopicId = topic.Id,
                         ImageId = imgId,
-                        SortOrder = i + 1
+                        SortOrder = order++
                     });
                 }
             }
