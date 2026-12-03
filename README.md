@@ -200,6 +200,7 @@ Delete Topic or Comment
 | `Content` | `TEXT` | `NOT NULL` | รายละเอียดเนื้อหาของกระทู้ |
 | `Views` | `INT` | `NOT NULL`, `DEFAULT 0` | จำนวนครั้งที่มีผู้เข้าเปิดอ่านกระทู้ |
 | `CreatedAt` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | วันและเวลาที่สร้างกระทู้ |
+| `UpdatedAt` | `TIMESTAMPTZ` | `NULL` | วันและเวลาที่แก้ไขล่าสุด (เป็น `NULL` หากยังไม่เคยถูกแก้ไข) |
 | `CategoryId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสห้องพูดคุยจากตาราง `Categories(Id)` (`ON DELETE RESTRICT`) |
 | `AuthorId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสผู้ตั้งกระทู้จากตาราง `Users(Id)` (`ON DELETE CASCADE`) |
 
@@ -244,6 +245,7 @@ Delete Topic or Comment
 | `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวความคิดเห็น |
 | `Content` | `TEXT` | `NOT NULL` | ข้อความแสดงความคิดเห็น |
 | `CreatedAt` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | วันและเวลาที่ส่งความคิดเห็น |
+| `UpdatedAt` | `TIMESTAMPTZ` | `NULL` | วันและเวลาที่แก้ไขล่าสุด (เป็น `NULL` หากยังไม่เคยถูกแก้ไข) |
 | `TopicId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสกระทู้จากตาราง `Topics(Id)` (`ON DELETE CASCADE`) |
 | `AuthorId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสผู้แสดงความคิดเห็นจากตาราง `Users(Id)` (`ON DELETE CASCADE`) |
 | `ParentCommentId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิง `Comments(Id)` กรณีเป็นการตอบกลับคอมเมนต์ย่อย (เป็น `NULL` หากเป็นคอมเมนต์หลัก) |
