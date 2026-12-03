@@ -30,6 +30,7 @@ public class TopicListItemResponse
     public string ContentPreview { get; set; } = string.Empty;
     public int Views { get; set; }
     public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     public string CategoryName { get; set; } = string.Empty;
     public string CategorySlug { get; set; } = string.Empty;
     public int AuthorId { get; set; }
@@ -45,6 +46,7 @@ public class CommentNodeResponse
     public int Id { get; set; }
     public string Content { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     public int AuthorId { get; set; }
     public string AuthorDisplayName { get; set; } = string.Empty;
     public int? ParentCommentId { get; set; }
@@ -61,6 +63,7 @@ public class TopicDetailResponse
     public string Content { get; set; } = string.Empty;
     public int Views { get; set; }
     public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     public int CategoryId { get; set; }
     public string CategoryName { get; set; } = string.Empty;
     public string CategorySlug { get; set; } = string.Empty;
