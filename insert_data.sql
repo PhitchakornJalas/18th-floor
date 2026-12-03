@@ -1,5 +1,5 @@
 -- 1. ล้างข้อมูลเก่าและรีเซ็ตเลข Serial Id ให้เริ่มที่ 1 ใหม่ทั้งหมด
-TRUNCATE TABLE "Reactions", "Comments", "TopicTags", "Tags", "Topics", "Categories", "Users" RESTART IDENTITY CASCADE
+TRUNCATE TABLE "Reactions", "Comments", "TopicTags", "Tags", "Topics", "Categories", "Users" RESTART IDENTITY CASCADE;
 
 -- 2. เพิ่มข้อมูล Users (ผู้ใช้งาน)
 INSERT INTO "Users" ("Username", "Password", "DisplayName") VALUES
