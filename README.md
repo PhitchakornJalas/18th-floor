@@ -153,6 +153,137 @@ Delete Topic or Comment
 ## Database Diagram
 <img src="DatabaseDiagram.png" alt="Use Case Diagram" width="1000" />
 
+## Database Dictionary
+### 1. `Users`
+เก็บข้อมูลบัญชีผู้ใช้งานและชื่อที่แสดงผลในระบบเว็บบอร์ด
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวผู้ใช้งาน |
+| `Username` | `VARCHAR(50)` | `UNIQUE`, `NOT NULL` | ชื่อบัญชีสำหรับเข้าสู่ระบบ |
+| `Password` | `VARCHAR(255)` | `NOT NULL` | รหัสผ่านสำหรับเข้าสู่ระบบ |
+| `DisplayName` | `VARCHAR(100)` | `NOT NULL` | ชื่อที่แสดงผลบนหน้ากระทู้และคอมเมนต์ |
+
+---
+
+### 2. `Images`
+เก็บข้อมูลไฟล์รูปภาพที่อัปโหลดเข้าสู่ระบบ เพื่อนำไปใช้อ้างอิงเป็นรูปปกห้องพูดคุย รูปประกอบกระทู้ หรือรูปประกอบความคิดเห็น
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวรูปภาพ |
+| `FileName` | `VARCHAR(255)` | `NOT NULL` | ชื่อไฟล์รูปภาพ |
+| `FileUrl` | `VARCHAR(500)` | `NOT NULL` | URL หรือ Relative Web Path สำหรับเรียกแสดงผลรูปภาพผ่าน HTTP (เช่น `/uploads/pic.jpg`) |
+| `UploadedAt` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | วันและเวลาที่อัปโหลดรูปภาพ |
+
+---
+
+### 3. `Categories`
+เก็บข้อมูลห้องหลักสำหรับจัดหมวดหมู่กระทู้
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวหมวดหมู่ |
+| `Name` | `VARCHAR(100)` | `UNIQUE`, `NOT NULL` | ชื่อห้องพูดคุยภาษาไทย (เช่น พูดคุยทั่วไป, เขียนโปรแกรม) |
+| `Slug` | `VARCHAR(50)` | `UNIQUE`, `NOT NULL` | รหัสข้อความภาษาอังกฤษสำหรับอ้างอิงใน URL (เช่น `general`, `dev`) |
+| `CoverImageId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิงรหัสรูปภาพหน้าปกห้องพูดคุยจากตาราง `Images(Id)` (`ON DELETE SET NULL`) |
+
+---
+
+### 4. `Topics`
+เก็บเนื้อหาหลักของกระทู้ที่ผู้ใช้งานตั้งขึ้น
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวกระทู้ |
+| `Title` | `VARCHAR(200)` | `NOT NULL` | หัวข้อกระทู้ |
+| `Content` | `TEXT` | `NOT NULL` | รายละเอียดเนื้อหาของกระทู้ |
+| `Views` | `INT` | `NOT NULL`, `DEFAULT 0` | จำนวนครั้งที่มีผู้เข้าเปิดอ่านกระทู้ |
+| `CreatedAt` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | วันและเวลาที่สร้างกระทู้ |
+| `CategoryId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสห้องพูดคุยจากตาราง `Categories(Id)` (`ON DELETE RESTRICT`) |
+| `AuthorId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสผู้ตั้งกระทู้จากตาราง `Users(Id)` (`ON DELETE CASCADE`) |
+
+---
+
+### 5. `TopicImages`
+ตารางกลางสำหรับจัดการความสัมพันธ์แบบ Many-to-Many ระหว่างกระทู้และรูปภาพประกอบ
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `TopicId` | `INT` | `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสกระทู้จากตาราง `Topics(Id)` (`ON DELETE CASCADE`) |
+| `ImageId` | `INT` | `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสรูปภาพจากตาราง `Images(Id)` (`ON DELETE CASCADE`) |
+| `SortOrder` | `INT` | `NOT NULL`, `DEFAULT 0` | ลำดับการแสดงผลของรูปภาพภายในกระทู้ |
+
+---
+
+### 6. `Tags`
+เก็บรายการคำค้นย่อยหรือแฮชแท็กสำหรับติดป้ายกำกับกระทู้ข้ามหมวดหมู่
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวป้ายกำกับ |
+| `Name` | `VARCHAR(50)` | `UNIQUE`, `NOT NULL` | ชื่อป้ายกำกับ (เช่น `labweek1`, `midterm ตึงๆ`) |
+
+---
+
+### 7. `TopicTags`
+ตารางกลางสำหรับจัดการความสัมพันธ์แบบ Many-to-Many ระหว่างกระทู้และป้ายกำกับ
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `TopicId` | `INT` | `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสกระทู้จากตาราง `Topics(Id)` (`ON DELETE CASCADE`) |
+| `TagId` | `INT` | `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสป้ายกำกับจากตาราง `Tags(Id)` (`ON DELETE CASCADE`) |
+
+---
+
+### 8. `Comments`
+เก็บข้อมูลความคิดเห็นหลักใต้กระทู้และความคิดเห็นตอบกลับย่อย
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวความคิดเห็น |
+| `Content` | `TEXT` | `NOT NULL` | ข้อความแสดงความคิดเห็น |
+| `CreatedAt` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | วันและเวลาที่ส่งความคิดเห็น |
+| `TopicId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสกระทู้จากตาราง `Topics(Id)` (`ON DELETE CASCADE`) |
+| `AuthorId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสผู้แสดงความคิดเห็นจากตาราง `Users(Id)` (`ON DELETE CASCADE`) |
+| `ParentCommentId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิง `Comments(Id)` กรณีเป็นการตอบกลับคอมเมนต์ย่อย (เป็น `NULL` หากเป็นคอมเมนต์หลัก) |
+
+---
+
+### 9. `CommentImages`
+ตารางกลางสำหรับจัดการความสัมพันธ์แบบ Many-to-Many ระหว่างความคิดเห็นและรูปภาพประกอบ
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `CommentId` | `INT` | `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสความคิดเห็นจากตาราง `Comments(Id)` (`ON DELETE CASCADE`) |
+| `ImageId` | `INT` | `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสรูปภาพจากตาราง `Images(Id)` (`ON DELETE CASCADE`) |
+| `SortOrder` | `INT` | `NOT NULL`, `DEFAULT 0` | ลำดับการแสดงผลของรูปภาพภายในความคิดเห็น |
+
+---
+
+### 10. `ReactionTypes`
+ตารางข้อมูลหลักเก็บรายการอีโมจิและความรู้สึกที่ระบบรองรับ
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสประจำตัวประเภทความรู้สึก |
+| `Code` | `VARCHAR(20)` | `UNIQUE`, `NOT NULL` | รหัสอ้างอิงในระบบ (เช่น `like`, `love`, `haha`, `wow`, `sad`) |
+| `Label` | `VARCHAR(50)` | `NOT NULL` | คำอธิบายความรู้สึกภาษาไทย (เช่น ถูกใจ, รักเลย, ฮ่าๆ) |
+| `Emoji` | `VARCHAR(10)` | `NOT NULL` | สัญลักษณ์ที่แสดงผลบนหน้าเว็บ |
+
+---
+
+### 11. `Reactions`
+เก็บประวัติการกดแสดงความรู้สึกของผู้ใช้งานต่อกระทู้หรือความคิดเห็น
+
+| Column | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `Id` | `SERIAL (INT)` | `PRIMARY KEY`, `NOT NULL` | รหัสรายการกดแสดงความรู้สึก |
+| `ReactionTypeId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงประเภทความรู้สึกจากตาราง `ReactionTypes(Id)` (`ON DELETE RESTRICT`) |
+| `UserId` | `INT` | `FOREIGN KEY`, `NOT NULL` | อ้างอิงรหัสผู้กดจากตาราง `Users(Id)` (`ON DELETE CASCADE`) |
+| `TopicId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิงรหัสกระทู้จาก `Topics(Id)` (เป็น `NULL` หากเป็นการกดให้คอมเมนต์) |
+| `CommentId` | `INT` | `FOREIGN KEY`, `NULL` | อ้างอิงรหัสคอมเมนต์จาก `Comments(Id)` (เป็น `NULL` หากเป็นการกดให้กระทู้) |
+
 ## Project Structure
 
 ## Getting Started
