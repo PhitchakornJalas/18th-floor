@@ -1,46 +1,74 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { LoginPage } from './components/LoginPage';
 import { DashboardPage } from './components/DashboardPage';
 import { CreateTopicPage } from './components/CreateTopicPage';
 import { TopicDetailPage } from './components/TopicDetailPage';
-import './App.css';
+import {type UserSession } from './api';
 
-type ViewState = 'login' | 'dashboard' | 'create-topic' | 'topic-detail';
+type PageView = 'login' | 'dashboard' | 'create-topic' | 'topic-detail';
 
-function App() {
-  const [currentView, setCurrentView] = useState<ViewState>('login');
+export function App() {
+  const [currentUser, setCurrentUser] = useState<UserSession | null>(() => {
+    const saved = localStorage.getItem('floor18_user');
+    return saved ? JSON.parse(saved) : null;
+  });
 
-  // เพิ่ม useEffect นี้: ทุกครั้งที่ currentView เปลี่ยน ให้เลื่อนจอกลับไปบนสุดทันที
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [currentView]);
+  const [currentPage, setCurrentPage] = useState<PageView>(() =>
+    localStorage.getItem('floor18_user') ? 'dashboard' : 'login'
+  );
+  const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
 
-  if (currentView === 'login') {
-    return <LoginPage onLoginSuccess={() => setCurrentView('dashboard')} />;
+  const handleLoginSuccess = (user: UserSession) => {
+    localStorage.setItem('floor18_user', JSON.stringify(user));
+    setCurrentUser(user);
+    setCurrentPage('dashboard');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('floor18_user');
+    setCurrentUser(null);
+    setSelectedTopicId(null);
+    setCurrentPage('login');
+  };
+
+  const handleSelectTopic = (topicId: number) => {
+    setSelectedTopicId(topicId);
+    setCurrentPage('topic-detail');
+  };
+
+  if (!currentUser || currentPage === 'login') {
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
-  if (currentView === 'create-topic') {
+  if (currentPage === 'create-topic') {
     return (
       <CreateTopicPage
-        onBack={() => setCurrentView('dashboard')}
-        onSubmitSuccess={() => setCurrentView('dashboard')}
+        currentUser={currentUser}
+        onBack={() => setCurrentPage('dashboard')}
+        onSubmitSuccess={() => setCurrentPage('dashboard')}
       />
     );
   }
 
-  if (currentView === 'topic-detail') {
+  if (currentPage === 'topic-detail' && selectedTopicId !== null) {
     return (
-      <TopicDetailPage 
-        onBack={() => setCurrentView('dashboard')} 
+      <TopicDetailPage
+        topicId={selectedTopicId}
+        currentUser={currentUser}
+        onBack={() => {
+          setSelectedTopicId(null);
+          setCurrentPage('dashboard');
+        }}
       />
     );
   }
 
   return (
     <DashboardPage
-      onLogout={() => setCurrentView('login')}
-      onCreateTopic={() => setCurrentView('create-topic')}
-      onSelectTopic={() => setCurrentView('topic-detail')}
+      currentUser={currentUser}
+      onLogout={handleLogout}
+      onCreateTopic={() => setCurrentPage('create-topic')}
+      onSelectTopic={handleSelectTopic}
     />
   );
 }
