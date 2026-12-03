@@ -104,6 +104,7 @@ public class TopicsController : ControllerBase
             ContentPreview = t.Content.Length > 140 ? t.Content[..140] + "..." : t.Content,
             Views = t.Views,
             CreatedAt = t.CreatedAt,
+            UpdatedAt = t.UpdatedAt,
             CategoryName = t.Category?.Name ?? string.Empty,
             CategorySlug = t.Category?.Slug ?? string.Empty,
             AuthorId = t.AuthorId,
@@ -152,6 +153,7 @@ public class TopicsController : ControllerBase
                 Id = c.Id,
                 Content = c.Content,
                 CreatedAt = c.CreatedAt,
+                UpdatedAt = c.UpdatedAt,
                 AuthorId = c.AuthorId,
                 AuthorDisplayName = c.Author?.DisplayName ?? "ไม่ระบุตัวตน",
                 ParentCommentId = c.ParentCommentId,
@@ -191,6 +193,7 @@ public class TopicsController : ControllerBase
             Content = topic.Content,
             Views = topic.Views,
             CreatedAt = topic.CreatedAt,
+            UpdatedAt = topic.UpdatedAt,
             CategoryId = topic.CategoryId,
             CategoryName = topic.Category?.Name ?? string.Empty,
             CategorySlug = topic.Category?.Slug ?? string.Empty,
@@ -301,6 +304,97 @@ public class TopicsController : ControllerBase
         {
             id = newTopic.Id,
             message = "ตั้งกระทู้สำเร็จ"
+        });
+    }
+
+    // 4.5 PUT: api/topics/{id} (แก้ไขกระทู้ของตัวเอง + อัปเดต Tags, Images และ UpdatedAt)
+    [HttpPut("{id}")]
+    public async Task<ActionResult> UpdateTopic(int id, [FromBody] UpdateTopicRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Content))
+        {
+            return BadRequest(new { message = "กรุณากรอกหัวข้อและเนื้อหากระทู้" });
+        }
+
+        var topic = await _context.Topics
+            .Include(t => t.Tags)
+            .Include(t => t.TopicImages)
+            .FirstOrDefaultAsync(t => t.Id == id);
+
+        if (topic == null) return NotFound(new { message = "ไม่พบกระทู้ที่ต้องการแก้ไข" });
+
+        // ตรวจสอบสิทธิ์เจ้าของกระทู้
+        if (topic.AuthorId != request.UserId)
+        {
+            return Forbid();
+        }
+
+        var categoryExists = await _context.Categories.AnyAsync(c => c.Id == request.CategoryId);
+        if (!categoryExists) return BadRequest(new { message = "ไม่พบหมวดหมู่ห้องพูดคุยที่เลือก" });
+
+        // อัปเดตข้อมูลหลักและเวลาแก้ไขล่าสุด
+        topic.Title = request.Title.Trim();
+        topic.Content = request.Content.Trim();
+        topic.CategoryId = request.CategoryId;
+        topic.UpdatedAt = DateTime.UtcNow;
+
+        // อัปเดต Tags (ล้างความสัมพันธ์เดิมแล้วผูกชุดใหม่)
+        topic.Tags.Clear();
+        var cleanedTagNames = request.Tags
+            .Select(t => t.Trim().TrimStart('#').ToLower())
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Distinct()
+            .ToList();
+
+        if (cleanedTagNames.Count > 0)
+        {
+            var existingTags = await _context.Tags
+                .Where(t => cleanedTagNames.Contains(t.Name.ToLower()))
+                .ToListAsync();
+
+            foreach (var tagName in cleanedTagNames)
+            {
+                var tag = existingTags.FirstOrDefault(t => t.Name.ToLower() == tagName);
+                if (tag == null)
+                {
+                    tag = new Tag { Name = tagName };
+                    _context.Tags.Add(tag);
+                }
+                topic.Tags.Add(tag);
+            }
+        }
+
+        // อัปเดต TopicImages (ล้างความสัมพันธ์รูปเดิมแล้วผูกชุดใหม่เรียง SortOrder)
+        _context.TopicImages.RemoveRange(topic.TopicImages);
+        if (request.ImageIds.Count > 0)
+        {
+            var validImageIds = await _context.Images
+                .Where(i => request.ImageIds.Contains(i.Id))
+                .Select(i => i.Id)
+                .ToListAsync();
+
+            for (int i = 0; i < request.ImageIds.Count; i++)
+            {
+                var imgId = request.ImageIds[i];
+                if (validImageIds.Contains(imgId) && !topic.TopicImages.Any(ti => ti.ImageId == imgId))
+                {
+                    topic.TopicImages.Add(new TopicImage
+                    {
+                        TopicId = topic.Id,
+                        ImageId = imgId,
+                        SortOrder = i + 1
+                    });
+                }
+            }
+        }
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            id = topic.Id,
+            updatedAt = topic.UpdatedAt,
+            message = "แก้ไขกระทู้เรียบร้อยแล้ว"
         });
     }
 
