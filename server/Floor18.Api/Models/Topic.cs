@@ -14,8 +14,8 @@ public class Topic
     public int AuthorId { get; set; }
     public User? Author { get; set; }
 
-    // เชื่อม Many-to-Many กับ Tags ผ่านตาราง TopicTags
     public List<Tag> Tags { get; set; } = new();
+    public List<TopicImage> TopicImages { get; set; } = new();
     public List<Comment> Comments { get; set; } = new();
     public List<Reaction> Reactions { get; set; } = new();
 }
