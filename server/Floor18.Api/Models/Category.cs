@@ -8,5 +8,8 @@ public class Category
     public string Name { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
 
+    public int? CoverImageId { get; set; }
+    public Image? CoverImage { get; set; }
+
     [JsonIgnore] public List<Topic> Topics { get; set; } = new();
 }
